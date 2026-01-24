@@ -1,22 +1,4 @@
-
-
 from clean_generator_v3 import *
-
-'''
-Задачи:
-    01. Сделать всё хранение не в одной структуре данных, а в нескольких
-
-
-
-Примечания:
-    01. В текущей версии получается совсем без болот. Подумать, как они будут делаться
-        Предположение:
-            01. Тонкий слой воды на поверхности
-            02. Равнина + очень много ручьёв
-
-
-
-'''
 
 
 # Часть 1. Общая карта
@@ -197,9 +179,9 @@ def make_territories(map_global_type_clean, settl_status, map_settlements, roads
 
 # Рабочая зона
 # Параметры генерации
-seed = 3
-map_size = (3000, 2000)
-frequencies = (100, 125, 200, 250, 500)
+seed = 31
+map_size = (2000, 1500)
+frequencies = (100, 125, 250, 500)
 spring_prob = 0.001
 ground_radius = 3
 height_differences = (0.02, 0.05)
@@ -262,26 +244,10 @@ colors = [
 
 
 
-# Сама генерация
-# Перепроверь поселения (имя сохраняемого файла)
-map_global = load_all_map(f'map_global_type_clean_{seed}.txt', 'str')
-map_settlements = load_all_map(f'settlements_v2_{seed}.txt', 'str')
 
 
 
-settl_status = load_settlements_json(f'settlements_{seed}.json')
-roads = load_roads(f'roads_v2_{max_road_length}_{seed}.txt')
-map_territories = make_territories(map_global, settl_status, map_settlements, roads, dead_bioms, settl_area, colors)
-
-
-
-
-
-
-
-
-'''
-Полная генерация с 0
+# Полная генерация с 0
 
 
 start_time = time.time()
@@ -289,20 +255,22 @@ map_heights, map_filter = make_map_heights(seed, map_size, frequencies)
 heights_time = time.time()
 map_water_clean = make_map_water(seed, map_heights, map_filter, spring_prob)
 water_time = time.time()
-map_ground = make_map_ground(map_heights, map_water, ground_radius, height_differences)
+map_ground = make_map_ground(map_heights, map_water_clean, ground_radius, height_differences)
 ground_time = time.time()
-map_flora = make_map_flora(map_water, water_radius, water_need)
+map_flora = make_map_flora(map_water_clean, water_radius, water_need)
 flora_time = time.time()
 map_global = make_map_global(map_ground, map_flora, influence_radius)
 global_time = time.time()
-map_bioms = make_bioms(map_global_type_clean, part_size)
+map_bioms = make_bioms(map_global, part_size)
 bioms_time = time.time()
-map_settlements = make_settlements_v2(seed, map_global_type_clean, dead_bioms, min_settlement_area)
+map_settlements = make_settlements_v2(seed, map_global, dead_bioms, min_settlement_area)
 settlements_time = time.time()
-roads = make_roads_v2(map_settlements, map_global_type_clean, max_road_length)
+roads = make_roads_v2(map_settlements, map_global, max_road_length)
 roads_time = time.time()
-kingdoms, settl_status = make_kingdoms(seed, map_global_type_clean, roads, max_kingdoms, max_kingdoms_turns)
+kingdoms, settl_status = make_kingdoms(seed, map_global, roads, max_kingdoms, max_kingdoms_turns)
 kingdoms_time = time.time()
+map_territories = make_territories(map_global, settl_status, map_settlements, roads, dead_bioms, settl_area, colors)
+territories_time = time.time()
 
 
 
@@ -314,7 +282,12 @@ print(f'heights: {heights_time - start_time}\n'
       f'ground: {ground_time - water_time}\n'
       f'flora: {flora_time - ground_time}\n'
       f'global: {global_time - flora_time}\n'
+      f'bioms: {bioms_time - global_time}\n'
+      f'settlements: {settlements_time - bioms_time}\n'
+      f'roads: {roads_time - settlements_time}\n'
+      f'kingdoms: {kingdoms_time - roads_time}\n'
+      f'territories: {territories_time - kingdoms_time}\n'
       f'-----------------------------\n'
-      f'TOTAL TIME: {global_time - start_time}')
+      f'TOTAL TIME: {territories_time - start_time}')
 
-'''
+

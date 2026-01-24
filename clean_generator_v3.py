@@ -1357,7 +1357,7 @@ def color_kingdoms_territories(map_kingdoms, map_global_type_clean, colors, poin
 
 # Должна работать быстрее за счёт словарей
 def color_kingdoms_territories_v2(map_kingdoms, map_global_type_clean, colors, point_size=5):
-    arr_shape = (len(map_kingdoms[0]), len((map_kingdoms[1])))
+    arr_shape = (len(map_kingdoms), len((map_kingdoms[0])))
     kingdoms_list = []
     kingdoms_colors = {}
     free_color_index = 0
